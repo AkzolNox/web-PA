@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Alertas de Catástrofes - Ayuda Global</title>
+
+    <!-- Tipografía (Google Fonts) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root{
+            --bg:#0a0e27;
+            --card-1: #1a1f3a;
+            --accent-1: #667eea;
+            --accent-2: #764ba2;
+            --accent-3: #f093fb;
+            --muted: #a0a0a0;
+            --glass: rgba(255,255,255,0.06);
+            --glass-strong: rgba(255,255,255,0.12);
+            --success: linear-gradient(135deg,#56ab2f,#a8e063);
+            --danger: linear-gradient(135deg,#ff6b6b,#ee5a6f);
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --shadow-lg: 0 20px 50px rgba(2,6,23,0.6);
+        }
+
+        *{box-sizing:border-box;margin:0;padding:0}
+        html,body{height:100%}
+        body{
+            font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+            background: radial-gradient(1200px 600px at 10% 10%, rgba(118,75,162,0.08), transparent),
+                        radial-gradient(1000px 400px at 90% 90%, rgba(102,126,234,0.06), transparent),
+                        var(--bg);
+            color:#fff;
+            -webkit-font-smoothing:antialiased;
+            -moz-osx-font-smoothing:grayscale;
+            line-height:1.45;
+        }
+
+        /* --- HERO --- */
+        .hero{
+            padding:64px 20px;
+            position:relative;
+            overflow:hidden;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+        }
+
+        .hero-grid{
+            max-width:1200px;
+            width:100%;
+            display:grid;
+            grid-template-columns: 1fr 380px;
+            gap:32px;
+            align-items:center;
+        }
+
+        .hero-card{
+            background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+            border-radius: var(--radius-lg);
+            padding:32px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(255,255,255,0.04);
+            position:relative;
+            overflow:hidden;
+        }
+
+        .hero-title{
+            font-family: "Space Grotesk", "Inter", sans-serif;
+            font-size: clamp(1.6rem, 2.6vw, 2.6rem);
+            letter-spacing:-0.02em;
+            margin-bottom:10px;
+            line-height:1.05;
+            color: white;
+            text-shadow: 0 6px 30px rgba(102,126,234,0.18);
+        }
+
+        .hero-sub{
+            color:var(--muted);
+            margin-bottom:20px;
+            font-size:1rem;
+        }
+
+        .hero-ctas{
+            display:flex;
+            gap:12px;
+            flex-wrap:wrap;
+            margin-top:18px;
+        }
+
+        .btn{
+            display:inline-flex;
+            align-items:center;
+            gap:10px;
+            padding:12px 18px;
+            font-weight:600;
+            font-size:0.95rem;
+            border-radius:12px;
+            cursor:pointer;
+            text-decoration:none;
+            border: none;
+            outline: none;
+            transition:transform .18s ease, box-shadow .18s ease;
+        }
+
+        .btn:focus{box-shadow:0 0 0 4px rgba(102,126,234,0.12)}
+
+        .btn-primary{
+            background: linear-gradient(135deg,var(--accent-1), var(--accent-2));
+            color:white;
+            border: 1px solid rgba(255,255,255,0.06);
+            box-shadow: 0 8px 30px rgba(102,126,234,0.18);
+        }
+        .btn-primary:hover{transform: translateY(-4px); box-shadow:0 16px 40px rgba(102,126,234,0.22)}
+
+        .btn-outline{
+            background: transparent;
+            color: white;
+            border:1px solid rgba(255,255,255,0.09);
+            backdrop-filter: blur(6px);
+        }
+        .btn-outline:hover{transform: translateY(-3px); background: rgba(255,255,255,0.02)}
+
+        /* --- STATS --- */
+        .stats{
+            display:flex;
+            gap:12px;
+            margin-top:18px;
+            flex-wrap:wrap;
+        }
+        .stat{
+            background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+            padding:12px 16px;
+            border-radius:10px;
+            border:1px solid rgba(255,255,255,0.03);
+            min-width:120px;
+            text-align:center;
+        }
+        .stat .num{font-weight:800; font-size:1.45rem; display:block}
+        .stat .label{color:var(--muted); font-size:.9rem}
+
+        /* decorative ribbon */
+        .ribbon{
+            position:absolute;
+            right:-80px;
+            top:20px;
+            transform:rotate(18deg);
+            background: linear-gradient(90deg,var(--accent-3), var(--accent-2));
+            padding:6px 110px;
+            color:#fff;
+            font-weight:700;
+            opacity:0.12;
+            pointer-events:none;
+        }
+
+        /* --- CONTAINER & TITLES --- */
+        .container{
+            max-width:1200px;
+            margin:0 auto;
+            padding:40px 20px;
+        }
+        .section-title{
+            text-align:center;
+            font-family: "Space Grotesk", "Inter", sans-serif;
+            font-size: clamp(1.4rem, 2.2vw, 2rem);
+            margin-bottom:22px;
+            background: linear-gradient(135deg, var(--accent-1), var(--accent-2), var(--accent-3));
+            -webkit-background-clip:text;
+            -webkit-text-fill-color:transparent;
+        }
+
+        /* --- TABLERO DE NOTICIAS RECIENTES --- */
+        .tablero-recientes {
+            margin: 60px auto;
+            max-width: 1200px;
+            padding: 0 20px;
+        }
+
+        .tablero-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .tablero-title {
+            font-family: "Space Grotesk", "Inter", sans-serif;
+            font-size: clamp(1.3rem, 2vw, 1.8rem);
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .tablero-title::before {
+            content: "";
+            display: block;
+            width: 8px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--accent-1), var(--accent-3));
+            border-radius: 4px;
+        }
+
+        .live-badge {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            animation: pulse 2s infinite;
+        }
+
+        .live-badge::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            display: block;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        .tablero-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .control-btn {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .control-btn:hover {
+            background: rgba(255,255,255,0.06);
+            transform: translateY(-2px);
+        }
+
+        .control-btn.active {
+            background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            box-shadow: 0 8px 20px rgba(102,126,234,0.2);
+        }
+
+        .tablero-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .tablero-card {
+            background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.005));
+            border-radius: var(--radius-md);
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.04);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tablero-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--accent-1), var(--accent-3));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .tablero-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(2,6,23,0.7);
+            border-color: rgba(102,126,234,0.15);
+        }
+
+        .tablero-card:hover::before {
+            opacity: 1;
+        }
+
+        .tablero-card.urgente {
+            background: linear-gradient(180deg, rgba(255,107,107,0.05), rgba(255,107,107,0.02));
+        }
+
+        .tablero-card.urgente:hover {
+            border-color: rgba(255,107,107,0.2);
+        }
+
+        .tablero-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .tablero-categoria {
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tablero-categoria.urgente {
+            background: var(--danger);
+            color: white;
+        }
+
+        .tablero-categoria.alerta {
+            background: linear-gradient(135deg, #ffa500, #ff8c00);
+            color: white;
+        }
+
+        .tablero-categoria.informativo {
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+            color: white;
+        }
+
+        .tablero-time {
+            color: var(--muted);
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .tablero-time::before {
+            content: "🕒";
+            font-size: 0.8rem;
+        }
+
+        .tablero-card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .tablero-card p {
+            color: #cfcfcf;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        .tablero-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .tablero-location {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        .tablero-location::before {
+            content: "📍";
+        }
+
+        .tablero-status {
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .tablero-status.activa {
+            background: rgba(255,107,107,0.15);
+            color: #ff6b6b;
+        }
+
+        .tablero-status.controlada {
+            background: rgba(78,205,196,0.15);
+            color: #4ecdc4;
+        }
+
+        .tablero-status.monitoreo {
+            background: rgba(255,165,0,0.15);
+            color: #ffa500;
+        }
+
+        /* --- FILTERS --- */
+        .filters{
+            display:flex;
+            gap:10px;
+            justify-content:center;
+            margin-bottom:20px;
+            flex-wrap:wrap;
+        }
+        .filter-btn{
+            background:transparent;
+            border:1px solid rgba(255,255,255,0.06);
+            padding:8px 12px;
+            border-radius:10px;
+            cursor:pointer;
+            font-weight:600;
+            color:#fff;
+        }
+        .filter-btn.active{
+            background: linear-gradient(135deg,var(--accent-1),var(--accent-2));
+            box-shadow: 0 8px 18px rgba(102,126,234,0.12);
+        }
+
+        /* --- NEWS GRID & CARDS --- */
+        .news-grid{
+            display:grid;
+            grid-template-columns: repeat(auto-fill,minmax(320px,1fr));
+            gap:22px;
+            align-items:start;
+        }
+
+        .news-card{
+            background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+            border-radius: var(--radius-md);
+            overflow:hidden;
+            border:1px solid rgba(255,255,255,0.03);
+            transition: transform .28s cubic-bezier(.22,.9,.29,1), box-shadow .28s;
+            box-shadow: 0 8px 30px rgba(2,4,10,0.6);
+            display:flex;
+            flex-direction:column;
+        }
+
+        .news-card:focus-within, .news-card:hover{
+            transform: translateY(-8px) scale(1.01);
+            box-shadow: 0 30px 70px rgba(2,6,23,0.65);
+            border-color: rgba(102,126,234,0.18);
+        }
+
+        .news-media{
+            height:180px;
+            background-size:cover;
+            background-position:center;
+            position:relative;
+            display:block;
+        }
+
+        .overlay-gradient{
+            position:absolute;
+            inset:0;
+            background: linear-gradient(to top, rgba(7,10,20,0.9), rgba(7,10,20,0.2));
+        }
+
+        .badge{
+            position:absolute;
+            top:12px;
+            right:12px;
+            padding:8px 14px;
+            border-radius:999px;
+            font-weight:700;
+            font-size:.85rem;
+            z-index:2;
+            backdrop-filter: blur(6px);
+            color:white;
+        }
+        .badge.urgent{background:var(--danger)}
+        .badge.alta{background: linear-gradient(135deg,#ffa500,#ff8c00)}
+        .badge.media{background: linear-gradient(135deg,#4ecdc4,#44a08d)}
+
+        .news-body{
+            padding:18px;
+            display:flex;
+            flex-direction:column;
+            gap:12px;
+        }
+        .news-title{
+            font-weight:700;
+            font-size:1.08rem;
+            margin-bottom:4px;
+            color: white;
+        }
+        .news-location{color:var(--muted); font-size:.95rem; display:flex; gap:8px; align-items:center}
+        .news-desc{color:#cfcfcf; font-size:.95rem; line-height:1.5; flex:1}
+        .news-meta{display:flex; justify-content:space-between; align-items:center; gap:12px; color:var(--muted); font-size:.9rem}
+
+        .impact-row{display:flex; gap:10px; flex-wrap:wrap}
+        .impact-item{
+            background: rgba(102,126,234,0.06);
+            padding:8px 10px;
+            border-radius:8px;
+            font-weight:600;
+            font-size:.9rem;
+            border:1px solid rgba(102,126,234,0.12);
+        }
+
+        .donation-links{
+            display:grid;
+            grid-template-columns: 1fr 1fr;
+            gap:10px;
+            margin-top:6px;
+        }
+        .donation-links a{display:inline-flex;align-items:center;justify-content:center;padding:10px;border-radius:10px;text-decoration:none;font-weight:700}
+        .donation-links a.primary{background: linear-gradient(135deg,var(--accent-1),var(--accent-2)); color:white}
+        .donation-links a.secondary{background:var(--success); color:#0b2b08}
+
+        /* entrance animation */
+        .card-hidden{opacity:0; transform: translateY(12px); transition: all .6s cubic-bezier(.22,.9,.29,1)}
+        .card-visible{opacity:1; transform: translateY(0);}
+
+        /* modal */
+        .modal{
+            position:fixed;
+            inset:0;
+            display:grid;
+            place-items:center;
+            background: rgba(2,6,23,0.6);
+            z-index:2000;
+            padding:20px;
+            visibility:hidden;
+            opacity:0;
+            transition:opacity .18s ease, visibility .18s;
+        }
+        .modal.open{visibility:visible; opacity:1}
+        .modal-panel{
+            background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+            border-radius:12px;
+            padding:24px;
+            width:100%;
+            max-width:560px;
+            box-shadow:0 30px 80px rgba(2,6,23,0.8);
+            border:1px solid rgba(255,255,255,0.06);
+        }
+        .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+        .close-btn{background:transparent;border:0;color:var(--muted);cursor:pointer;font-weight:700}
+
+        /* footer */
+        footer{
+            margin-top:34px;
+            padding:24px;
+            border-radius:12px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));
+            border:1px solid rgba(255,255,255,0.03);
+            color:var(--muted);
+            text-align:center;
+        }
+
+        /* responsive */
+        @media(max-width:980px){
+            .hero-grid{grid-template-columns:1fr}
+            .hero{padding:40px 16px}
+        }
+
+        @media(max-width:768px){
+            .tablero-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .tablero-controls {
+                width: 100%;
+                overflow-x: auto;
+                padding-bottom: 8px;
+            }
+            
+            .tablero-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce){
+            *{animation:none!important; transition:none!important}
+        }
+    </style>
+</head>
+<body>
+    <header class="hero" role="banner">
+        <div class="hero-grid container" aria-hidden="false">
+            <div class="hero-card" aria-labelledby="hero-title">
+                <div class="ribbon" aria-hidden="true">ALERTAS ACTIVAS</div>
+
+                <h1 id="hero-title" class="hero-title">Alertas Globales de Emergencia</h1>
+                <p class="hero-sub">Información consolidada, recursos verificados y opciones seguras para donar o colaborar con las operaciones de respuesta.</p>
+
+                <div class="hero-ctas" role="navigation" aria-label="Acciones principales">
+                    <button class="btn btn-primary" id="openDonate" aria-haspopup="dialog">Donar ahora</button>
+                    <a class="btn btn-outline" href="#situaciones" aria-label="Ver situaciones de emergencia">Ver situaciones</a>
+                    <button class="btn btn-outline" id="openFilters" aria-expanded="false">Filtrar noticias</button>
+                </div>
+
+                <div class="stats" aria-hidden="false" style="margin-top:18px;">
+                    <div class="stat">
+                        <span class="num" data-target="3">0</span>
+                        <span class="label">Emergencias</span>
+                    </div>
+                    <div class="stat">
+                        <span class="num" data-target="2000000">0</span>
+                        <span class="label">Personas afectadas</span>
+                    </div>
+                    <div class="stat">
+                        <span class="num" data-target="12">0</span>
+                        <span class="label">Organizaciones</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right column: quick links / organizations -->
+            <aside style="display:flex;flex-direction:column;gap:14px;">
+                <div class="hero-card" role="region" aria-label="Organizaciones">
+                    <h3 style="font-weight:800;margin-bottom:8px">Organizaciones verificadas</h3>
+                    <p style="color:var(--muted);font-size:.95rem;margin-bottom:12px">Apoye a través de organizaciones con registro comprobado en campo.</p>
+
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                        <div style="background:var(--glass);padding:10px;border-radius:8px;text-align:center;font-weight:700">Cruz Roja</div>
+                        <div style="background:var(--glass);padding:10px;border-radius:8px;text-align:center;font-weight:700">UNICEF</div>
+                        <div style="background:var(--glass);padding:10px;border-radius:8px;text-align:center;font-weight:700">Oxfam</div>
+                        <div style="background:var(--glass);padding:10px;border-radius:8px;text-align:center;font-weight:700">WFP</div>
+                    </div>
+                </div>
+
+                <div class="hero-card" role="note" aria-label="Consejo de seguridad">
+                    <strong>Consejo rápido</strong>
+                    <p style="color:var(--muted);margin-top:8px;font-size:.95rem">Verifique URL, evite enviar datos sensibles por redes sociales y confirme cuentas oficiales antes de donar.</p>
+                </div>
+            </aside>
+        </div>
+    </header>
+
+    <!-- NUEVA SECCIÓN: TABLERO DE NOTICIAS RECIENTES -->
+    <section class="tablero-recientes" id="tablero-recientes" role="region" aria-labelledby="tablero-title">
+        <div class="container">
+            <div class="tablero-header">
+                <h2 id="tablero-title" class="tablero-title">
+                    Tablero de Noticias Recientes
+                    <span class="live-badge">EN VIVO</span>
+                </h2>
+                
+                <div class="tablero-controls">
+                    <button class="control-btn active" data-filter="all">Todas</button>
+                    <button class="control-btn" data-filter="urgente">Urgentes</button>
+                    <button class="control-btn" data-filter="alerta">Alertas</button>
+                    <button class="control-btn" data-filter="informativo">Informativas</button>
+                </div>
+            </div>
+            
+            <div class="tablero-grid" id="tableroGrid">
+                <!-- Noticia 1 - Urgente -->
+                <article class="tablero-card urgente card-hidden" data-category="urgente">
+                    <div class="tablero-card-header">
+                        <span class="tablero-categoria urgente">Urgente</span>
+                        <span class="tablero-time">Hace 15 min</span>
+                    </div>
+                    <h3>Nuevo sismo de magnitud 6.2 reportado en Turquía</h3>
+                    <p>Réplica del terremoto principal afecta zonas ya vulnerables. Equipos de rescate en camino.</p>
+                    <div class="tablero-footer">
+                        <span class="tablero-location">Turquía</span>
+                        <span class="tablero-status activa">Activa</span>
+                    </div>
+                </article>
+                
+                <!-- Noticia 2 - Informativo -->
+                <article class="tablero-card card-hidden" data-category="informativo">
+                    <div class="tablero-card-header">
+                        <span class="tablero-categoria informativo">Informativo</span>
+                        <span class="tablero-time">Hace 45 min</span>
+                    </div>
+                    <h3>Cruz Roja establece 3 nuevos centros de acopio</h3>
+                    <p>Ubicados en Estambul, Ankara y Gaziantep. Se reciben medicamentos, alimentos no perecederos y mantas.</p>
+                    <div class="tablero-footer">
+                        <span class="tablero-location">Turquía</span>
+                        <span class="tablero-status controlada">Controlada</span>
+                    </div>
+                </article>
+                
+                <!-- Noticia 3 - Alerta -->
+                <article class="tablero-card card-hidden" data-category="alerta">
+                    <div class="tablero-card-header">
+                        <span class="tablero-categoria alerta">Alerta</span>
+                        <span class="tablero-time">Hace 1 hora</span>
+                    </div>
+                    <h3>Alerta de réplicas en zona del terremoto</h3>
+                    <p>Autoridades advierten sobre posibles réplicas de mediana intensidad en las próximas 48 horas.</p>
+                    <div class="tablero-footer">
+                        <span class="tablero-location">Siria</span>
+                        <span class="tablero-status monitoreo">Monitoreo</span>
+                    </div>
+                </article>
+                
+                <!-- Noticia 4 - Urgente -->
+                <article class="tablero-card urgente card-hidden" data-category="urgente">
+                    <div class="tablero-card-header">
+                        <span class="tablero-categoria urgente">Urgente</span>
+                        <span class="tablero-time">Hace 2 horas</span>
+                    </div>
+                    <h3>Hospital de campaña colapsa por alta demanda</h3>
+                    <p>Más de 500 heridos atendidos en las últimas 12 horas. Se necesita personal médico urgente.</p>
+                    <div class="tablero-footer">
+                        <span class="tablero-location">Alepo, Siria</span>
+                        <span class="tablero-status activa">Activa</span>
+                    </div>
+                </article>
+                
+                <!-- Noticia 5 - Informativo -->
+                <article class="tablero-card card-hidden" data-category="informativo">
+                    <div class="tablero-card-header">
+                        <span class="tablero-categoria informativo">Informativo</span>
+                        <span class="tablero-time">Hace 3 horas</span>
+                    </div>
+                    <h3>UNICEF activa protocolo de ayuda infantil</h3>
+                    <p>Establecimiento de espacios seguros para niños y distribución de kits de higiene infantil.</p>
+                    <div class="tablero-footer">
+                        <span class="tablero-location">Zona afectada</span>
+                        <span class="tablero-status controlada">Controlada</span>
+                    </div>
+                </article>
+                
+                <!-- Noticia 6 - Alerta -->
+                <article class="tablero-card card-hidden" data-category="alerta">
+                    <div class="tablero-card-header">
+                        <span class="tablero-categoria alerta">Alerta</span>
+                        <span class="tablero-time">Hace 5 horas</span>
+                    </div>
+                    <h3>Bajas temperaturas complican rescate nocturno</h3>
+                    <p>Temperaturas de -8°C afectan operaciones. Se solicitan generadores y calefactores.</p>
+                    <div class="tablero-footer">
+                        <span class="tablero-location">Montañas Taurus</span>
+                        <span class="tablero-status monitoreo">Monitoreo</span>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <main id="situaciones" class="container" role="main" aria-labelledby="main-title">
+        <h2 id="main-title" class="section-title">Situaciones de Emergencia Activa</h2>
+
+        <div class="filters" id="filters" role="toolbar" aria-label="Filtrar noticias">
+            <button class="filter-btn active" data-filter="all">Todas</button>
+            <button class="filter-btn" data-filter="urgent">Urgente</button>
+            <button class="filter-btn" data-filter="alta">Alta</button>
+            <button class="filter-btn" data-filter="media">Seguimiento</button>
+        </div>
+
+        <div class="news-grid" id="newsGrid" aria-live="polite">
+            <!-- Card 1 -->
+            <article class="news-card card-hidden" data-category="urgent" tabindex="0" aria-labelledby="t1">
+                <div class="news-media" style="background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.5)), url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 250%22><rect fill=%22%23c0392b%22 width=%22400%22 height=%22250%22/><path d=%22M0,150 Q100,120 200,150 T400,150 L400,250 L0,250 Z%22 fill=%22%23e74c3c%22/><circle cx=%22100%22 cy=%22100%22 r=%2230%22 fill=%22%23fff%22 opacity=%220.2%22/><circle cx=%22250%22 cy=%2280%22 r=%2240%22 fill=%22%23fff%22 opacity=%220.15%22/></svg>');">
+                    <span class="badge urgent" aria-hidden="true">URGENTE</span>
+                    <span class="overlay-gradient" aria-hidden="true"></span>
+                </div>
+                <div class="news-body">
+                    <h3 id="t1" class="news-title">Terremoto de magnitud 7.8</h3>
+                    <div class="news-location">📍 Turquía y Siria</div>
+                    <div class="impact-row">
+                        <div class="impact-item"><strong>50,000+</strong> afectados</div>
+                        <div class="impact-item"><strong>-10°C</strong> temp.</div>
+                    </div>
+                    <p class="news-desc">Miles de personas necesitan refugio, alimentos y atención médica. Las bajas temperaturas complican las labores de rescate.</p>
+
+                    <div class="news-meta">
+                        <span>Actualizado: Hace 2 horas</span>
+                        <div class="donation-links">
+                            <a class="primary" href="https://www.cruzroja.org/" target="_blank" rel="noopener">Cruz Roja</a>
+                            <a class="secondary" href="https://www.unicef.org/" target="_blank" rel="noopener">UNICEF</a>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Card 2 -->
+            <article class="news-card card-hidden" data-category="alta" tabindex="0" aria-labelledby="t2">
+                <div class="news-media" style="background: linear-gradient(rgba(0,0,0,0.25), rgba(0,0,0,0.5)), url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 250%22><rect fill=%22%232c3e50%22 width=%22400%22 height=%22250%22/><path d=%22M0,180 Q50,160 100,180 T200,180 T300,180 T400,180 L400,250 L0,250 Z%22 fill=%22%233498db%22 opacity=%220.7%22/><circle cx=%22150%22 cy=%22100%22 r=%2225%22 fill=%22%23ecf0f1%22 opacity=%220.25%22/></svg>');">
+                    <span class="badge alta" aria-hidden="true">ALTA</span>
+                    <span class="overlay-gradient" aria-hidden="true"></span>
+                </div>
+                <div class="news-body">
+                    <h3 id="t2" class="news-title">Inundaciones severas</h3>
+                    <div class="news-location">📍 Bangladesh y norte de India</div>
+                    <div class="impact-row">
+                        <div class="impact-item"><strong>500K+</strong> desplazados</div>
+                        <div class="impact-item"><strong>Alto</strong> riesgo sanitario</div>
+                    </div>
+                    <p class="news-desc">Monzones intensos han desplazado a cientos de miles. Urge ayuda con agua segura y suministros médicos.</p>
+
+                    <div class="news-meta">
+                        <span>Actualizado: Hace 5 horas</span>
+                        <div class="donation-links">
+                            <a class="primary" href="https://www.oxfam.org/" target="_blank" rel="noopener">Oxfam</a>
+                            <a class="secondary" href="https://www.rescue.org/" target="_blank" rel="noopener">IRC</a>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Card 3 -->
+            <article class="news-card card-hidden" data-category="media" tabindex="0" aria-labelledby="t3">
+                <div class="news-media" style="background: linear-gradient(rgba(0,0,0,0.25), rgba(0,0,0,0.5)), url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 250%22><rect fill=%22%23d4a574%22 width=%22400%22 height=%22250%22/><circle cx=%22350%22 cy=%2250%22 r=%2260%22 fill=%22%23f39c12%22 opacity=%220.6%22/></svg>');">
+                    <span class="badge media" aria-hidden="true">SEGUIMIENTO</span>
+                    <span class="overlay-gradient" aria-hidden="true"></span>
+                </div>
+                <div class="news-body">
+                    <h3 id="t3" class="news-title">Sequía prolongada</h3>
+                    <div class="news-location">📍 Cuerno de África</div>
+                    <div class="impact-row">
+                        <div class="impact-item"><strong>2M+</strong> en riesgo</div>
+                        <div class="impact-item"><strong>Crítico</strong> alimentos</div>
+                    </div>
+                    <p class="news-desc">La crisis alimentaria afecta a millones. Las organizaciones trabajan para proporcionar agua potable y alimentos de emergencia.</p>
+
+                    <div class="news-meta">
+                        <span>Actualizado: Hace 1 día</span>
+                        <div class="donation-links">
+                            <a class="primary" href="https://www.wfp.org/" target="_blank" rel="noopener">WFP</a>
+                            <a class="secondary" href="https://www.savethechildren.org/" target="_blank" rel="noopener">Save the Children</a>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Card 4 -->
+            <article class="news-card card-hidden" data-category="urgent" tabindex="0" aria-labelledby="t4">
+                <div class="news-media" style="background: linear-gradient(rgba(0,0,0,0.25), rgba(0,0,0,0.5)), url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 250%22><rect fill=%22%234a5568%22 width=%22400%22 height=%22250%22/><circle cx=%22200%22 cy=%22100%22 r=%2280%22 fill=%22%23718096%22 opacity=%220.5%22/></svg>');">
+                    <span class="badge urgent" aria-hidden="true">URGENTE</span>
+                    <span class="overlay-gradient" aria-hidden="true"></span>
+                </div>
+                <div class="news-body">
+                    <h3 id="t4" class="news-title">Huracán categoría 4</h3>
+                    <div class="news-location">📍 Caribe y América Central</div>
+                    <div class="impact-row">
+                        <div class="impact-item"><strong>30K+</strong> sin hogar</div>
+                        <div class="impact-item"><strong>240 km/h</strong> vientos</div>
+                    </div>
+                    <p class="news-desc">Destrucción masiva de infraestructura. Miles de familias requieren ayuda inmediata y acceso a servicios básicos.</p>
+
+                    <div class="news-meta">
+                        <span>Actualizado: Hace 3 horas</span>
+                        <div class="donation-links">
+                            <a class="primary" href="https://www.directrelief.org/" target="_blank" rel="noopener">Direct Relief</a>
+                            <a class="secondary" href="https://www.redcross.org/" target="_blank" rel="noopener">Cruz Roja US</a>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </div>
+
+        <section class="organizations-section" style="margin-top:34px;padding:22px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);border:1px solid rgba(255,255,255,0.03)">
+            <h3 class="section-title" style="font-size:1.25rem;margin-bottom:8px">Organizaciones Colaboradoras</h3>
+            <p style="color:var(--muted);text-align:center;margin-bottom:18px">Organizaciones internacionales verificadas trabajando en las zonas afectadas.</p>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px">
+                <div style="background:var(--glass);padding:14px;border-radius:10px;text-align:center">Cruz Roja</div>
+                <div style="background:var(--glass);padding:14px;border-radius:10px;text-align:center">UNICEF</div>
+                <div style="background:var(--glass);padding:14px;border-radius:10px;text-align:center">Oxfam</div>
+                <div style="background:var(--glass);padding:14px;border-radius:10px;text-align:center">WFP</div>
+                <div style="background:var(--glass);padding:14px;border-radius:10px;text-align:center">Save the Children</div>
+                <div style="background:var(--glass);padding:14px;border-radius:10px;text-align:center">IRC</div>
+            </div>
+        </section>
+
+        <footer>
+            <div style="max-width:900px;margin:0 auto">
+                <p><strong>Importante:</strong> Verifique siempre que esté donando a organizaciones oficiales y reconocidas. Evite solicitudes inesperadas en redes sociales.</p>
+                <p style="color:var(--accent-1);font-weight:700;margin-top:10px">Juntos podemos hacer la diferencia</p>
+            </div>
+        </footer>
+    </main>
+
+    <!-- Modal: Donaciones -->
+    <div id="donationModal" class="modal" role="dialog" aria-hidden="true" aria-labelledby="donateTitle">
+        <div class="modal-panel" role="document">
+            <div class="modal-header">
+                <h3 id="donateTitle" style="margin:0">Opciones seguras para donar</h3>
+                <button class="close-btn" id="closeModal" aria-label="Cerrar">✕</button>
+            </div>
+
+            <p style="color:var(--muted);margin-bottom:12px">Seleccione una organización acreditada o utilice la opción de transferencia segura.</p>
+
+            <div style="display:grid;gap:10px">
+                <a class="btn btn-primary" href="https://www.cruzroja.org/" target="_blank" rel="noopener">Donar a Cruz Roja</a>
+                <a class="btn btn-outline" href="https://www.unicef.org/" target="_blank" rel="noopener">Donar a UNICEF</a>
+                <a class="btn btn-outline" href="https://www.wfp.org/" target="_blank" rel="noopener">Donar a WFP</a>
+                <div style="margin-top:8px;color:var(--muted);font-size:.95rem">Si necesita factura o constancia, consulte el sitio oficial de la organización.</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Utility: count-up when visible
+        (function(){
+            const nums = document.querySelectorAll('.num');
+            const options = {threshold:0.5};
+            const fmt = n => {
+                if (n >= 1000000) return Math.round(n/1000000) + 'M+';
+                if (n >= 1000) return Math.round(n/1000) + 'K+';
+                return n;
+            };
+
+            const animate = el => {
+                const target = Number(el.dataset.target);
+                if (isNaN(target)) return;
+                const duration = 1400;
+                const start = 0;
+                const startTime = performance.now();
+                const tick = now => {
+                    const elapsed = now - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const value = Math.floor(progress * (target - start) + start);
+                    el.textContent = (target >= 1000) ? fmt(value) : value;
+                    if (progress < 1) requestAnimationFrame(tick);
+                    else el.textContent = fmt(target);
+                };
+                requestAnimationFrame(tick);
+            };
+
+            if ('IntersectionObserver' in window) {
+                const obs = new IntersectionObserver((entries, o) => {
+                    entries.forEach(e=>{
+                        if (e.isIntersecting) {
+                            animate(e.target);
+                            o.unobserve(e.target);
+                        }
+                    });
+                }, options);
+                nums.forEach(n => obs.observe(n));
+            } else {
+                nums.forEach(animate);
+            }
+        })();
+
+        // Card entrance when in view
+        (function(){
+            const cards = document.querySelectorAll('.card-hidden');
+            if (!('IntersectionObserver' in window)) {
+                cards.forEach(c => c.classList.add('card-visible'));
+                return;
+            }
+            const io = new IntersectionObserver((entries, obs) => {
+                entries.forEach(e=>{
+                    if (e.isIntersecting) {
+                        e.target.classList.add('card-visible');
+                        obs.unobserve(e.target);
+                    }
+                });
+            }, {threshold: 0.12});
+            cards.forEach(c => io.observe(c));
+        })();
+
+        // Filtering logic for news grid
+        (function(){
+            const grid = document.getElementById('newsGrid');
+            const filters = document.querySelectorAll('.filter-btn');
+
+            function applyFilter(filter){
+                const cards = grid.querySelectorAll('.news-card');
+                cards.forEach(card=>{
+                    const cat = card.dataset.category;
+                    if (filter === 'all' || cat === filter) {
+                        card.style.display = '';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            }
+
+            filters.forEach(btn=>{
+                btn.addEventListener('click', () => {
+                    filters.forEach(b=>b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const f = btn.dataset.filter;
+                    applyFilter(f);
+                });
+            });
+        })();
+
+        // Filtering logic for tablero
+        (function(){
+            const tableroGrid = document.getElementById('tableroGrid');
+            const tableroControls = document.querySelectorAll('.tablero-controls .control-btn');
+
+            function applyTableroFilter(filter){
+                const cards = tableroGrid.querySelectorAll('.tablero-card');
+                cards.forEach(card=>{
+                    const cat = card.dataset.category;
+                    if (filter === 'all' || cat === filter) {
+                        card.style.display = '';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            }
+
+            tableroControls.forEach(btn=>{
+                btn.addEventListener('click', () => {
+                    tableroControls.forEach(b=>b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const f = btn.dataset.filter;
+                    applyTableroFilter(f);
+                });
+            });
+        })();
+
+        // Modal logic
+        (function(){
+            const modal = document.getElementById('donationModal');
+            const open = document.getElementById('openDonate');
+            const close = document.getElementById('closeModal');
+
+            function openModal(){
+                modal.classList.add('open');
+                modal.setAttribute('aria-hidden','false');
+                document.body.style.overflow = 'hidden';
+            }
+            function closeModal(){
+                modal.classList.remove('open');
+                modal.setAttribute('aria-hidden','true');
+                document.body.style.overflow = '';
+            }
+
+            open.addEventListener('click', openModal);
+            close.addEventListener('click', closeModal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+            });
+        })();
+
+        // Optional: toggle filters panel visibility (progressive enhancement)
+        (function(){
+            const filtersBtn = document.getElementById('openFilters');
+            const filtersPanel = document.getElementById('filters');
+            filtersBtn.addEventListener('click', () => {
+                const expanded = filtersBtn.getAttribute('aria-expanded') === 'true';
+                filtersBtn.setAttribute('aria-expanded', String(!expanded));
+                filtersPanel.scrollIntoView({behavior:'smooth', block:'center'});
+            });
+        })();
+
+        // Simulate live updates for tablero
+        (function(){
+            const times = document.querySelectorAll('.tablero-time');
+            const liveBadge = document.querySelector('.live-badge');
+            
+            // Update times periodically
+            setInterval(() => {
+                if (liveBadge) {
+                    // Add subtle animation to live badge
+                    liveBadge.style.animation = 'none';
+                    setTimeout(() => {
+                        liveBadge.style.animation = 'pulse 2s infinite';
+                    }, 10);
+                }
+            }, 10000); // Every 10 seconds
+        })();
+    </script>
+</body>
+</html>
